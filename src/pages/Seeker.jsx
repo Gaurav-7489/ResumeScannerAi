@@ -126,7 +126,7 @@ export default function Seeker() {
 
         <div className="seeker-header">
           <Target size={24} color="var(--accent-secondary)" />
-          <h2>Resume <span className="gradient-text">Intelligence Check</span></h2>
+          <h2>Resume review</h2>
         </div>
         {analysisError && <p role="alert" style={{color: "#dc2626"}}>{analysisError}</p>}
         <p className="seeker-desc">Analyze your resume against a target role and job description for ATS optimization</p>

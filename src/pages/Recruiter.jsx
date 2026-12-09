@@ -168,9 +168,9 @@ export default function Recruiter() {
 
         <div className="card-header">
           <Sparkles size={20} color="var(--accent)" />
-          <h2>Rank <span className="gradient-text">Engine</span></h2>
+          <h2>Candidate screening</h2>
         </div>
-        <p className="card-desc">Upload resumes to rank candidates with AI</p>
+        <p className="card-desc">Upload resumes and compare them against a target role</p>
 
         <div className="input-group" ref={dropdownRef}>
           <label>Target Domain</label>

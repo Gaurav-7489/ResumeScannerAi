@@ -246,3 +246,16 @@ body {
     flex-direction: column !important;
   }
 }
+/* Simplified application theme */
+:root, :root.light { --gradient-primary: #2563eb; --gradient-warm: #2563eb; --gradient-mesh: var(--bg-dark); --glass: var(--bg-card-solid); --shadow-glow: none; --radius-lg: 12px; --radius-md: 8px; }
+.page-bg::before, .page-bg::after, .noise-overlay, .hero-glow, .hero-glow-2, .card-glow, .feature-card::before { display: none !important; }
+.gradient-text, .gradient-text-warm { background: none; color: var(--text-heading); -webkit-text-fill-color: currentColor; }
+.glass-card, .feature-card, .identity-card { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; box-shadow: none !important; background: var(--bg-card-solid) !important; }
+.intro-page .hero { padding-top: 5rem; }
+.intro-page .hero h1 { font-size: clamp(2.4rem, 6vw, 4rem); font-weight: 700; letter-spacing: -.045em; }
+.intro-page .hero > *, .navbar { animation: none !important; }
+.intro-page .feature-card:hover { transform: none; border-color: var(--accent); }
+.intro-page .logo-icon, .intro-page .btn-primary { box-shadow: none; }
+.intro-page .btn-primary { font-weight: 600; letter-spacing: 0; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+@media(prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }

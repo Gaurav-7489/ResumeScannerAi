@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { Users, UserSearch, Sparkles, Clock, Trash2, ChevronRight, BarChart } from "lucide-react";
+import { Users, UserSearch, Clock, Trash2, ChevronRight } from "lucide-react";
 import "../styles/UserType.css";
 
 const playSound = (type) => {
@@ -47,13 +47,10 @@ export default function UserType() {
       <div className="noise-overlay" />
 
       <div className="identity-content">
-        <div className="identity-badge">
-          <Sparkles size={14} />
-          SELECT YOUR WORKSPACE
-        </div>
+        
 
-        <h1>Choose workspace <span className="gradient-text">type</span></h1>
-        <p className="identity-subtitle">Select recruiter workspace or job seeker analyzer</p>
+        <h1>Choose a workspace</h1>
+        <p className="identity-subtitle">Choose how you want to review resumes.</p>
 
         <div className="identity-grid">
           <div
@@ -65,8 +62,8 @@ export default function UserType() {
               <Users size={36} />
             </div>
             <h3>Recruiter Mode</h3>
-            <p>Upload multiple resumes and rank candidates for any role with AI-powered scoring.</p>
-            <div className="card-tag">Multi-Resume Analysis</div>
+            <p>Upload multiple resumes and rank candidates against a selected role.</p>
+            
           </div>
 
           <div
@@ -79,7 +76,7 @@ export default function UserType() {
             </div>
             <h3>Job Seeker Mode</h3>
             <p>Check how well your resume matches a specific job role and get improvement tips.</p>
-            <div className="card-tag">Single Resume Check</div>
+            
           </div>
         </div>
 

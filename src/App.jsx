@@ -5,14 +5,12 @@ import Recruiter from "./pages/Recruiter";
 import Analyzing from "./pages/Analyzing";
 import Result from "./pages/Result";
 import Seeker from "./pages/Seeker";
-import ParticleBackground from "./components/ParticleBackground";
 import ThemeToggle from "./components/ThemeToggle";
 
 function App() {
   return (
     <BrowserRouter>
       {/* Global Background and Theme Components */}
-      <ParticleBackground />
       <ThemeToggle />
       
       <Routes>

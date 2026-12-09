@@ -88,7 +88,7 @@ export default function Result() {
       <header className="result-header no-print">
         <div>
           <div className="stats-badge">REC RANKER // {data.role}</div>
-          <h1>Analysis <span className="gradient-text">Intelligence</span></h1>
+          <h1>Analysis results</h1>
         </div>
         <div className="header-actions">
           <button className="btn-secondary" onClick={handleExportPDF}>
@@ -335,7 +335,7 @@ export default function Result() {
 
                   {/* Strengths & Weaknesses */}
                   <div className="detail-subcard">
-                    <h4>AI RESUME INSIGHTS</h4>
+                    <h4>Resume feedback</h4>
                     <div className="insights-lists">
                       <div className="insight-section">
                         <h5 className="text-green"><CheckCircle size={12} /> Key Strengths</h5>

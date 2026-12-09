@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import { MoveRight, Zap, Search, BarChart3, Mail, Shield, Brain, Layers, Sparkles } from "lucide-react";
+import { MoveRight, FileCheck, BarChart3, Shield, ListChecks, Layers } from "lucide-react";
 import { useEffect, useState } from "react";
 import "../styles/Intro.css";
 
@@ -31,68 +31,56 @@ export default function Intro() {
         <nav className="navbar">
           <div className="logo">
             <div className="logo-icon">
-              <Sparkles size={18} color="white" />
+              <FileCheck size={18} color="white" />
             </div>
             <span>RANKER<span style={{ color: "var(--accent)" }}>.AI</span></span>
           </div>
-          <div className="nav-badge">v2.0 • 200+ Skills</div>
+          
         </nav>
 
         <main className="hero">
           <div className="hero-glow" />
           <div className="hero-glow-2" />
 
-          <div className="hero-badge">
-            <Sparkles size={14} />
-            AI-POWERED RESUME INTELLIGENCE ENGINE
-          </div>
+          
 
-          <h1>
-            Rank <span className="gradient-text">Resumes</span><br />
-            with Precision
-          </h1>
+          <h1>Resume screening<br />and role matching</h1>
 
           <p className="subtitle">
-            Scan hundreds of resumes instantly. Detect 200+ skills across 20+ roles.
-            Get AI-powered scoring, experience analysis, and candidate insights — all in seconds.
+            Review resumes against a target role, identify relevant skills and find areas for improvement.
           </p>
 
           <div className="hero-cta">
             <button className="btn-primary" onClick={handleStart}>
-              START ANALYSIS
+              Start analysis
               <MoveRight size={22} />
             </button>
-            <div className="hero-stats">
-              <div className="stat-pill"><span>200+</span> Skills</div>
-              <div className="stat-pill"><span>20+</span> Roles</div>
-              <div className="stat-pill"><span>100%</span> Free</div>
             </div>
-          </div>
 
           <div className="features-grid">
             <FeatureCard
-              icon={<Zap size={28} />}
-              title="Instant AI Scoring"
-              desc="Real-time resume scores with A+ through F grading based on role fit."
+              icon={<FileCheck size={24} />}
+              title="Resume scoring"
+              desc="Review rule-based scores and grades for role fit."
               color="var(--accent)"
             />
             <FeatureCard
-              icon={<Brain size={28} />}
-              title="Deep Skill Detection"
-              desc="200+ skills across 15 categories — from Python to Blockchain."
-              color="var(--accent-secondary)"
+              icon={<ListChecks size={24} />}
+              title="Skill matching"
+              desc="Identify skills relevant to the selected role."
+              color="var(--accent)"
             />
             <FeatureCard
               icon={<BarChart3 size={28} />}
-              title="Analytics Dashboard"
+              title="Candidate comparison"
               desc="Score distribution, skill frequency, and grade breakdowns at a glance."
-              color="var(--accent-pink)"
+              color="var(--accent)"
             />
             <FeatureCard
               icon={<Shield size={28} />}
-              title="Strengths & Weaknesses"
+              title="Resume feedback"
               desc="Auto-generated feedback with missing critical skills highlighted."
-              color="#10b981"
+              color="var(--accent)"
             />
           </div>
 
@@ -103,7 +91,7 @@ export default function Intro() {
         </main>
 
         <footer>
-          © 2026 | RANKER.AI By Team : Saksham , Ankit , Gaurav
+          © 2026 Ranker.ai · Saksham
         </footer>
       </div>
     </div>
