@@ -10,7 +10,7 @@ import "../styles/Seeker.css";
 const getApiBase = () => {
   const envUrl = import.meta.env.VITE_API_URL;
   if (envUrl && envUrl.trim() !== "") return envUrl.replace(/\/$/, "");
-  return "http://127.0.0.1:8000";
+  return import.meta.env.DEV ? "http://127.0.0.1:8000" : "/api";
 };
 
 const API = getApiBase();
@@ -43,6 +43,7 @@ export default function Seeker() {
   const [file, setFile] = useState(null);
   const [jobDescription, setJobDescription] = useState("");
   const [loading, setLoading] = useState(false);
+  const [analysisError, setAnalysisError] = useState("");
   const [result, setResult] = useState(() => location.state?.result || null);
 
   const filteredDomains = useMemo(() => {
@@ -68,6 +69,8 @@ export default function Seeker() {
 
   const handleAnalyze = async () => {
     if (!role || !file) return;
+    setAnalysisError("");
+    if (file.size > 4_000_000) { setAnalysisError("Please upload a resume smaller than 4 MB."); return; }
     setLoading(true);
     setResult(null);
     playSound("click2");
@@ -81,8 +84,9 @@ export default function Seeker() {
 
     try {
       const res = await fetch(`${API}/upload`, { method: "POST", body: formData });
-      if (!res.ok) throw new Error();
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Resume analysis failed.");
+      if (!data.ranking?.length) throw new Error("No readable resume text found. Try a text-based PDF or DOCX.");
       if (data.ranking && data.ranking.length > 0) {
         const candidate = data.ranking[0];
         setResult(candidate);
@@ -96,7 +100,7 @@ export default function Seeker() {
           candidateName: candidate.candidate_name || "You",
           date: new Date().toLocaleDateString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }),
           score: candidate.score,
-          atsScore: candidate.ats_score || 70,
+          atsScore: candidate.ats_score ?? 0,
           grade: candidate.grade,
           filename: file.name,
           result: candidate
@@ -106,7 +110,7 @@ export default function Seeker() {
         playSound("success");
       }
     } catch (e) {
-      console.error(e);
+      setAnalysisError(e.message || "Could not connect to analysis service.");
       playSound("error");
     } finally {
       setLoading(false);
@@ -134,6 +138,7 @@ export default function Seeker() {
           <Target size={24} color="var(--accent-secondary)" />
           <h2>Resume <span className="gradient-text">Intelligence Check</span></h2>
         </div>
+        {analysisError && <p role="alert" style={{color: "#dc2626"}}>{analysisError}</p>}
         <p className="seeker-desc">Analyze your resume against a target role and job description for ATS optimization</p>
 
         <div style={{ display: "flex", gap: "2rem", flexDirection: result ? "row" : "column", flexWrap: "wrap" }}>

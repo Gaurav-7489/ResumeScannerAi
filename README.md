@@ -86,3 +86,7 @@ React result/ranking dashboards
 ## Important
 
 This repository is configured as a local interview/demo application. It does not depend on Supabase, authentication, or a hosted database.
+
+## Hosted deployment
+
+Vercel serves the Vite frontend and the FastAPI function in `api/index.py`. Production requests use `/api/upload`, `/api/roles`, and `/api/health` on the same origin. No API key or database is required. Resume scoring is rule-based, not a trained AI model. Uploads are temporary; scan history is stored on the user's browser. Hosted uploads are limited to 4 MB total per request; use text-based PDFs or DOCX. This educational demo is not suitable for automated hiring decisions.

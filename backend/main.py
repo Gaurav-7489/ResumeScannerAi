@@ -32,8 +32,9 @@ app.add_middleware(
 )
 
 # ---------------- FOLDERS ----------------
-BASE_UPLOAD = "uploads"
-DATASET_DIR = "uploads/sample_dataset"
+import tempfile
+BASE_UPLOAD = os.path.join(tempfile.gettempdir(), "ranker-ai")
+DATASET_DIR = os.path.join(BASE_UPLOAD, "uploads")
 os.makedirs(BASE_UPLOAD, exist_ok=True)
 os.makedirs(DATASET_DIR, exist_ok=True)
 
@@ -47,7 +48,7 @@ def read_pdf(path):
                 if extracted:
                     text += extracted + "\n"
     except Exception as e:
-        print("[PDF ERROR]:", e)
+        print("[PDF ERROR]")
     return text
 
 # ---------------- READ DOCX ----------------
@@ -55,9 +56,9 @@ def read_docx(path):
     text = ""
     try:
         doc = docx.Document(path)
-        text = "\n".join([p.text for p in doc.paragraphs])
+        text = "\n".join([p.text for p in doc.paragraphs] + [cell.text for table in doc.tables for row in table.rows for cell in row.cells])
     except Exception as e:
-        print("[DOCX ERROR]:", e)
+        print("[DOCX ERROR]")
     return text
 
 # ---------------- CLEAN TEXT ----------------
@@ -776,6 +777,7 @@ def generate_feedback(parsed, score, role, ats_score):
 
 
 # ================ ROOT ================
+@app.get("/api/health")
 @app.get("/")
 def home():
     return {
@@ -787,6 +789,7 @@ def home():
 
 
 # ================ GET AVAILABLE ROLES ================
+@app.get("/api/roles")
 @app.get("/roles")
 def get_roles():
     return {"roles": list(ROLE_RULES.keys())}
@@ -848,6 +851,7 @@ def process_resume_path(path, filename, role, job_description):
         "summary": generate_summary(parsed, score, role),
     }
 
+@app.post("/api/upload")
 @app.post("/upload")
 async def upload_files(
     role: str = Form(...),
@@ -862,18 +866,23 @@ async def upload_files(
     saved = []
     failures = []
     for file in files:
-        filename = file.filename or "resume"
+        filename = os.path.basename((file.filename or "resume").replace("\\", "/"))
         if not filename.lower().endswith((".pdf", ".docx")):
             failures.append({"filename": filename, "reason": "Unsupported format; use PDF or DOCX"})
             await file.close()
             continue
-        path = os.path.join(DATASET_DIR, f"{uuid.uuid4()}_{filename}")
+        path = os.path.join(DATASET_DIR, f"{uuid.uuid4()}{os.path.splitext(filename)[1]}")
         try:
             with open(path, "wb") as buffer:
-                shutil.copyfileobj(file.file, buffer)
+                content = file.file.read(4_000_001)
+                if len(content) > 4_000_000:
+                    raise ValueError("File too large")
+                buffer.write(content)
             saved.append((path, filename))
         except Exception:
-            failures.append({"filename": filename, "reason": "Could not read upload"})
+            if os.path.exists(path):
+                os.remove(path)
+            failures.append({"filename": filename, "reason": "Could not read upload or file exceeds 4 MB"})
         finally:
             await file.close()
 

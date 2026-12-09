@@ -9,7 +9,7 @@ import "../styles/Recruiter.css";
 const getApiBase = () => {
   const envUrl = import.meta.env.VITE_API_URL;
   if (envUrl && envUrl.trim() !== "") return envUrl.replace(/\/$/, "");
-  return "http://127.0.0.1:8000";
+  return import.meta.env.DEV ? "http://127.0.0.1:8000" : "/api";
 };
 
 const API = getApiBase();
@@ -111,6 +111,7 @@ export default function Recruiter() {
     if (!role || !DOMAINS.includes(role)) return triggerToast("Please select a valid role.", "error");
     if (files.length === 0) return triggerToast("No resumes detected.", "error");
 
+    if (files.reduce((sum, file) => sum + file.size, 0) > 4_000_000) return triggerToast("Total upload must be smaller than 4 MB. Select fewer resumes.", "error");
     setLoading(true);
     setProgress(12);
     const formData = new FormData();
@@ -124,8 +125,8 @@ export default function Recruiter() {
       setProgress(35);
       const res = await fetch(`${API}/upload`, { method: "POST", body: formData });
       setProgress(90);
-      const data = await res.json();
-      if (!res.ok) throw new Error(data?.detail || "Resume analysis failed");
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(typeof data?.detail === "string" ? data.detail : "Resume analysis failed");
       if (!data.ranking?.length) {
         throw new Error("No readable PDF/DOCX resumes were found");
       }
