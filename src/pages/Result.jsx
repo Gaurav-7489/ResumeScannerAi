@@ -100,6 +100,12 @@ export default function Result() {
         </div>
       </header>
 
+      {data.processing?.failed > 0 && (
+        <div role="status" className="no-print" style={{ maxWidth: 1400, margin: "0 auto 1rem", padding: "12px 16px", border: "1px solid var(--border)", borderRadius: "12px", background: "var(--report-panel)", color: "var(--text-main)" }}>
+          {data.processing.failed} of {data.processing.requested} resumes could not be processed. Successful scans are shown below.
+          <details><summary>View skipped files</summary><ul style={{ paddingLeft: "1.5rem" }}>{data.processing.failures?.map((failure, index) => <li key={index}>{failure.filename}: {failure.reason}</li>)}</ul></details>
+        </div>
+      )}
       {/* QUICK STATS METRICS */}
       <section className="stats-strip no-print">
         <div className="stat-card">

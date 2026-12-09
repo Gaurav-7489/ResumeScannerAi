@@ -6,6 +6,7 @@ import {
   Info, CheckCircle, AlertTriangle, Languages, BarChart3, HelpCircle
 } from "lucide-react";
 import "../styles/Seeker.css";
+import { scanResume } from "../utils/analysis";
 
 const getApiBase = () => {
   const envUrl = import.meta.env.VITE_API_URL;
@@ -75,20 +76,9 @@ export default function Seeker() {
     setResult(null);
     playSound("click2");
 
-    const formData = new FormData();
-    formData.append("role", role);
-    formData.append("files", file);
-    if (jobDescription.trim() !== "") {
-      formData.append("job_description", jobDescription);
-    }
-
     try {
-      const res = await fetch(`${API}/upload`, { method: "POST", body: formData });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Resume analysis failed.");
-      if (!data.ranking?.length) throw new Error("No readable resume text found. Try a text-based PDF or DOCX.");
-      if (data.ranking && data.ranking.length > 0) {
-        const candidate = data.ranking[0];
+      const candidate = await scanResume(API, role, file, jobDescription);
+      {
         setResult(candidate);
         
         // Save scan to local history

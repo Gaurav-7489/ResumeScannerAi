@@ -1,8 +1,7 @@
 from fastapi import FastAPI, UploadFile, File, Form, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from typing import List, Optional
-import shutil
-import pdfplumber
+from pypdf import PdfReader
 import docx
 import os
 import uuid
@@ -42,11 +41,8 @@ os.makedirs(DATASET_DIR, exist_ok=True)
 def read_pdf(path):
     text = ""
     try:
-        with pdfplumber.open(path) as pdf:
-            for i, page in enumerate(pdf.pages):
-                extracted = page.extract_text()
-                if extracted:
-                    text += extracted + "\n"
+        reader = PdfReader(path)
+        text = "\n".join(page.extract_text() or "" for page in reader.pages)
     except Exception as e:
         print("[PDF ERROR]")
     return text

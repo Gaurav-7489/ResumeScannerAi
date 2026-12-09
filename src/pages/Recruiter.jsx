@@ -5,6 +5,7 @@ import {
   AlertCircle, CheckCircle2, FolderSearch, Search, X, Check, Sparkles
 } from "lucide-react";
 import "../styles/Recruiter.css";
+import { scanBatch } from "../utils/analysis";
 
 const getApiBase = () => {
   const envUrl = import.meta.env.VITE_API_URL;
@@ -36,6 +37,7 @@ export default function Recruiter() {
   const [files, setFiles] = useState([]);
   const [loading, setLoading] = useState(false);
   const [progress, setProgress] = useState(0);
+  const [completedCount, setCompletedCount] = useState(0);
   const [toast, setToast] = useState({ show: false, msg: "", type: "" });
   const [errorCount, setErrorCount] = useState(0);
   const [jobDescription, setJobDescription] = useState("");
@@ -111,25 +113,15 @@ export default function Recruiter() {
     if (!role || !DOMAINS.includes(role)) return triggerToast("Please select a valid role.", "error");
     if (files.length === 0) return triggerToast("No resumes detected.", "error");
 
-    if (files.reduce((sum, file) => sum + file.size, 0) > 4_000_000) return triggerToast("Total upload must be smaller than 4 MB. Select fewer resumes.", "error");
     setLoading(true);
-    setProgress(12);
-    const formData = new FormData();
-    formData.append("role", role);
-    files.forEach(file => formData.append("files", file));
-    if (jobDescription.trim() !== "") {
-      formData.append("job_description", jobDescription);
-    }
-
+    setProgress(0);
+    setCompletedCount(0);
     try {
-      setProgress(35);
-      const res = await fetch(`${API}/upload`, { method: "POST", body: formData });
-      setProgress(90);
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(typeof data?.detail === "string" ? data.detail : "Resume analysis failed");
-      if (!data.ranking?.length) {
-        throw new Error("No readable PDF/DOCX resumes were found");
-      }
+      const data = await scanBatch(API, role, files, jobDescription, (done, total) => {
+        setCompletedCount(done);
+        setProgress(done / total * 100);
+      });
+      if (!data.ranking.length) throw new Error(data.processing.failures[0]?.reason || "No readable resumes found");
       setProgress(100);
       localStorage.setItem("resultData", JSON.stringify(data));
       
@@ -270,7 +262,7 @@ export default function Recruiter() {
               <div className="progress-fill" style={{ width: `${progress}%` }} />
             </div>
             <span className="loading-text-sub">
-              Analyzing {files.length} documents... {Math.round(progress)}%
+              Completed {completedCount} of {files.length} documents · {Math.round(progress)}%
             </span>
           </div>
         )}
