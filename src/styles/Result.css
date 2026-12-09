@@ -1086,101 +1086,61 @@
   }
 }
 
-/* ============ PRINT ============ */
-@media print {
-  .no-print { display: none !important; }
-  .result-page { background: white; color: black; padding: 0; }
-  .candidate-detail-pane { border: none; box-shadow: none; }
-}
-
-/* ============ INTERVIEW DEMO HARDENING ============ */
-/* Keep all dashboard content above the fixed ambient background. */
-.result-page > *:not(.page-bg) {
-  position: relative;
-  z-index: 2;
-}
-
+/* Result-specific surfaces follow the active theme. */
 .result-page {
   isolation: isolate;
-  background: #090b10;
-  color: #f4f7fb;
+  --report-panel: #11151d;
+  --report-inset: #0d1118;
+  --report-selected: #141c2a;
+  --report-success: #34d399;
+  --report-warning: #fbbf24;
+  --report-danger: #f87171;
+  --report-blue: #60a5fa;
+  --report-cyan: #22d3ee;
+  --report-purple: #a78bfa;
+  background: var(--bg-dark);
+  color: var(--text-main);
 }
-
-.result-page .page-bg {
-  z-index: 0;
-  opacity: 0.72;
+:root.light .result-page {
+  --report-panel: #ffffff;
+  --report-inset: #f8fafc;
+  --report-selected: #eff6ff;
+  --report-success: #047857;
+  --report-warning: #92400e;
+  --report-danger: #b91c1c;
+  --report-blue: #1d4ed8;
+  --report-cyan: #0e7490;
+  --report-purple: #6d28d9;
 }
-
-.result-header,
-.stats-strip,
-.tabs-container,
-.split-pane-layout,
-.cohort-analytics-view {
-  width: 100%;
+.result-page > *:not(.page-bg) { position: relative; z-index: 2; }
+.result-page > .page-bg { display: none; }
+.result-page :is(.result-header, .stats-strip, .tabs-container, .split-pane-layout, .cohort-analytics-view) { width: 100%; }
+.result-page :is(.stat-card, .candidate-list-pane, .candidate-detail-pane, .cohort-card, .comparison-modal-card, .floating-compare-bar) {
+  background: var(--report-panel);
+  border-color: var(--border);
 }
-
-.stat-card,
-.candidate-list-pane,
-.candidate-detail-pane,
-.cohort-card {
-  background: #11151d;
-  border-color: rgba(148, 163, 184, 0.18);
+.result-page :is(.detail-subcard, .contact-grid, .candidate-list-card) {
+  background: var(--report-inset);
+  border-color: var(--border);
 }
-
-.stat-label,
-.pane-header h3,
-.name-details p,
-.filename-text,
-.gauge-label,
-.ats-bar-labels,
-.lang-label,
-.insight-section li,
-.dist-count,
-.freq-count,
-.summary-pill .label {
-  color: #aeb8c7;
+.result-page .candidate-list-card:is(:hover, .active) {
+  background: var(--report-selected);
+  border-color: var(--report-blue);
 }
-
-.name-details h4,
-.detail-meta h2,
-.lang-section p,
-.freq-name,
-.summary-pill .value,
-.contact-item,
-.col-val {
-  color: #f3f6fb;
-}
-
-.detail-subcard,
-.contact-grid {
-  background: #0d1118;
-  border-color: rgba(148, 163, 184, 0.16);
-}
-
-.candidate-list-card {
-  background: #0d1118;
-  border-color: rgba(148, 163, 184, 0.13);
-}
-
-.candidate-list-card:hover,
-.candidate-list-card.active {
-  background: #141c2a;
-  border-color: rgba(59, 130, 246, 0.7);
-}
-
-.dist-bar-track,
-.freq-bar-wrapper,
-.ats-bar-track {
-  background: #252b36;
-}
-
-.cohort-analytics-view {
-  min-height: 360px;
-}
-
-.cohort-card {
-  min-height: 220px;
-}
+.result-page :is(.stats-badge, .stat-label, .pane-header h3, .name-details p, .filename-text, .gauge-label, .ats-bar-labels, .lang-label, .insight-section li, .dist-count, .freq-count, .summary-pill .label, .detail-subcard h4, .grade-badge, .text-muted) { color: var(--text-muted); }
+.result-page :is(.result-header h1, .name-details h4, .detail-meta h2, .lang-section p, .ats-bar-labels .label-value, .freq-name, .contact-item, .col-val, .summary-pill .value) { color: var(--text-main); }
+.result-page :is(.text-blue, .text-accent, .freq-rank, .badge-pill.exp-badge, .gauge-score.accent h3, .tab-btn.active, .cohort-title) { color: var(--report-blue); }
+.result-page :is(.text-cyan, .rank-num, .score-badge.med, .badge-pill.edu-badge, .contact-item.link, .dist-grade) { color: var(--report-cyan); }
+.result-page :is(.text-green, .score-badge.high, .gauge-score:not(.accent) h3, .skill-pill.match) { color: var(--report-success); }
+.result-page :is(.text-yellow) { color: var(--report-warning); }
+.result-page :is(.text-red, .skill-pill.missing) { color: var(--report-danger); }
+.result-page :is(.text-purple, .jd-score-badge) { color: var(--report-purple); }
+.result-page :is(.dist-bar-track, .freq-bar-wrapper, .ats-bar-track) { background: var(--bar-track); }
+.result-page .btn-secondary { background: var(--report-panel); color: var(--text-main); }
+.result-page .modal-overlay { position: fixed; z-index: 120; }
+.result-page .floating-compare-bar { position: fixed; z-index: 100; }
+.result-page .cohort-analytics-view { min-height: 360px; }
+.result-page .cohort-card { min-height: 220px; }
 
 @media (max-width: 760px) {
   .result-page { padding: 1.25rem 1rem; }
@@ -1190,14 +1150,12 @@
   .gauge-score { flex: 1; }
   .detail-body { padding: 1.25rem; }
 }
-
 @media (max-width: 430px) {
   .stats-strip { grid-template-columns: 1fr; }
   .header-actions { width: 100%; }
   .header-actions button { flex: 1; justify-content: center; }
   .tabs-container { overflow-x: auto; }
 }
-
 
 /* ============ PERFORMANCE MODE ============ */
 .candidate-list-pane,
@@ -1231,4 +1189,36 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Export a readable white report regardless of the active screen theme. */
+@media print {
+  .no-print, .result-page .page-bg, .result-page .modal-overlay { display: none !important; }
+  .result-page, :root.light .result-page {
+    --bg-dark: #ffffff;
+    --text-main: #172033;
+    --text-heading: #172033;
+    --text-muted: #475569;
+    --border: #dbe2ea;
+    --bar-track: #e2e8f0;
+    --report-panel: #ffffff;
+    --report-inset: #f8fafc;
+    --report-selected: #eff6ff;
+    --report-success: #047857;
+    --report-warning: #92400e;
+    --report-danger: #b91c1c;
+    --report-blue: #1d4ed8;
+    --report-cyan: #0e7490;
+    --report-purple: #6d28d9;
+    background: white;
+    color: var(--text-main);
+    padding: 0;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .result-page .split-pane-layout { display: block; height: auto; min-height: 0; }
+  .result-page .candidate-list-pane { display: none; }
+  .result-page .candidate-detail-pane { height: auto; overflow: visible; border: none; box-shadow: none; }
+  .result-page .detail-subcard { break-inside: avoid; }
+  .result-page .cohort-card { box-shadow: none; break-inside: avoid; }
 }
